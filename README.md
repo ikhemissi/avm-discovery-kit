@@ -14,7 +14,7 @@
 
 </div>
 
-> **Status:** steps 1 and 2 have run on two real repositories (22 candidates; a catalogue and 3 module skeletons that pass `terraform validate`); step 3 has not run yet. What has been checked, and what has not, is in [the verification table](docs/verification.md).
+> **Status:** the three steps have run on two real repositories and one test subscription: 22 candidates, a catalogue with 3 module skeletons that pass `terraform validate`, and a policy-tuning report whose module change passes the `policy-library-avm` rules it targets. The prompts were followed from a coding agent's CLI; running them from VS Code (tool names) is not checked yet. What has been checked, and what has not, is in [the verification table](docs/verification.md).
 
 ![Three GitHub Copilot prompts in one VS Code workspace. Step 1 reads a local clone of each Terraform repository and writes its candidates file; step 2 designs the module catalogue from every candidates file; step 3 tunes the modules with the Azure Policy non-compliance export. All three look up the Azure MCP Server and the Terraform MCP server.](docs/overview.svg)
 

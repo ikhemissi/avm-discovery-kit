@@ -9,7 +9,7 @@ You are the governance engineer. Reconcile the module catalogue with what Azure 
 
 # Inputs
 - `avm-discovery/out/catalogue.md` and `avm-discovery/out/modules/**`
-- Policy assignments: use the Azure MCP policy tool to list assignments (definitions, effects, parameters, enforcement mode) for ${input:scope}. Save as `avm-discovery/out/policy-assignments.json`.
+- Policy assignments: use the Azure MCP policy tool to list assignments (definitions, effects, parameters, enforcement mode) for ${input:scope}, including the assignments inherited from parent management groups. Save as `avm-discovery/out/policy-assignments.json`. Expand the initiatives (policy set definitions) whose effects are `deny`, `modify` or `deployIfNotExists`: those are the ones that block deployments or change resources after Terraform.
 - Non-compliance: `avm-discovery/out/policy-noncompliance.json`, exported with `avm-discovery/queries/policy-noncompliance.kql` (Azure Resource Graph). If missing, stop and ask for it.
 - Optional: plan JSON of a module example for plan-level validation.
 
@@ -25,8 +25,8 @@ You are the governance engineer. Reconcile the module catalogue with what Azure 
    | E. Handled by platform DINE/Modify policy | Do **not** duplicate in module; avoid drift with `ignore_changes` only if justified |
    | F. Legitimate exception | Propose a scoped exemption, not a module change |
    | G. Not IaC-addressable / false positive | Document |
-3. **Detect conflicts.** Settings the modules deploy that an active `deny` policy would reject, and Modify/DINE policies that will cause perpetual Terraform drift.
-4. **Validate.** For each changed module, run the Azure MCP Terraform "validate plan/workspace against policies" tool (policy-library-avm via conftest) on the example. Report pass/fail per rule; do not claim compliance with the customer's own policies from this check alone.
+3. **Detect conflicts.** Settings the modules deploy that an active `deny` policy would reject, and Modify/DINE policies that will cause perpetual Terraform drift. Read each modify policy's `if` condition: many exclude resources by a tag or another setting (for example a network perimeter); say which module inputs or tags avoid the drift.
+4. **Validate.** For each changed module, run the Azure MCP Terraform "validate plan/workspace against policies" tool (policy-library-avm via conftest) on the example. The rules read a plan in JSON: run `terraform plan -refresh=false -out` on the example (read-only, needs sign-in) and `terraform show -json`, in a temporary copy so that IDs stay out of the outputs. If the tool reports conftest missing while it is installed, run `conftest test --all-namespaces -p <policy-library-avm>/policy/avmsec <plan.json>` directly. Run the same check on the previous version: it shows what the change did. Report pass/fail per rule; do not claim compliance with the customer's own policies from this check alone.
 5. **Prioritise** changes by (non-compliant resources fixed × severity) / effort.
 
 # Output
