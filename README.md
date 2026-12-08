@@ -16,6 +16,8 @@
 
 > **Status:** not yet run on a real repository. The prompts are written and their outputs are defined by a JSON schema; what has been checked, and what has not, is in [the verification table](docs/verification.md).
 
+![Three GitHub Copilot prompts in one VS Code workspace. Step 1 reads a local clone of each Terraform repository and writes its candidates file; step 2 designs the module catalogue from every candidates file; step 3 tunes the modules with the Azure Policy non-compliance export. All three look up the Azure MCP Server and the Terraform MCP server.](docs/overview.svg)
+
 ## Why this kit
 
 Teams that write Terraform with `azurerm` repeat the same groups of resources in every repository: a storage account with its private endpoint, its diagnostic settings, its role assignments and its lock. Each copy makes its own choices, often by leaving a setting at the provider default. Moving to Azure Verified Modules (AVM) helps, but somebody still has to find which wrappers the organisation needs, which settings to enforce and which to expose. This cannot be done reliably in one prompt, so the kit splits it into three steps; each step writes a file that the next one reads. Everything runs in one VS Code workspace, on local clones of the repositories.

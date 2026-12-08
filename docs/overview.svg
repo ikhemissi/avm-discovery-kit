@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="600" viewBox="0 0 1200 600" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <title>AVM Discovery Kit: how the three steps flow</title>
+  <desc>Three GitHub Copilot prompts run in one VS Code workspace. Step 1 reads a local clone of each Terraform repository and writes its candidates file. Step 2 reads every candidates file and writes the module catalogue and skeletons. Step 3 reads the catalogue and the Azure Policy non-compliance export, and writes the module changes. All three steps look up the Azure MCP Server and the Terraform MCP server.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#444"/>
+    </marker>
+  </defs>
+
+  <rect width="1200" height="600" fill="#ffffff"/>
+  <text x="600" y="40" text-anchor="middle" font-size="24" font-weight="600" fill="#1b1b1b">AVM Discovery Kit: three Copilot prompts, one workspace</text>
+
+  <!-- Inputs -->
+  <rect x="60" y="70" width="320" height="64" rx="8" fill="#fff4e5" stroke="#d9822b" stroke-width="1.5"/>
+  <text x="220" y="96" text-anchor="middle" font-size="15" font-weight="600" fill="#1b1b1b">Terraform repositories</text>
+  <text x="220" y="118" text-anchor="middle" font-size="13" fill="#444">local clones, at any path</text>
+
+  <rect x="820" y="70" width="320" height="64" rx="8" fill="#e8f1fb" stroke="#0078d4" stroke-width="1.5"/>
+  <text x="980" y="96" text-anchor="middle" font-size="15" font-weight="600" fill="#1b1b1b">Azure Policy</text>
+  <text x="980" y="118" text-anchor="middle" font-size="13" fill="#444">non-compliance export (Resource Graph)</text>
+
+  <!-- Workspace boundary -->
+  <rect x="40" y="160" width="1120" height="250" rx="12" fill="#f6f8fa" stroke="#8c959f" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="600" y="182" text-anchor="middle" font-size="13" font-weight="600" fill="#57606a">VS Code workspace · GitHub Copilot agent mode</text>
+
+  <!-- Step 1 -->
+  <rect x="60" y="195" width="320" height="195" rx="10" fill="#ffffff" stroke="#24292f" stroke-width="1.5"/>
+  <text x="80" y="222" font-size="12" font-weight="700" fill="#8250df" letter-spacing="1">STEP 1 · ONCE PER REPOSITORY</text>
+  <text x="80" y="248" font-size="18" font-weight="600" fill="#1b1b1b">Extract candidates</text>
+  <text x="80" y="274" font-size="14" fill="#333">Groups each resource with its private</text>
+  <text x="80" y="294" font-size="14" fill="#333">endpoints, diagnostics, roles, locks</text>
+  <text x="80" y="314" font-size="14" fill="#333">Finds its AVM module and the gaps</text>
+  <rect x="80" y="336" width="280" height="36" rx="6" fill="#f3ecff" stroke="#8250df"/>
+  <text x="220" y="359" text-anchor="middle" font-size="13" font-family="Consolas, Menlo, monospace" fill="#1b1b1b">&lt;repo&gt;.candidates.json</text>
+
+  <!-- Step 2 -->
+  <rect x="440" y="195" width="320" height="195" rx="10" fill="#ffffff" stroke="#24292f" stroke-width="1.5"/>
+  <text x="460" y="222" font-size="12" font-weight="700" fill="#8250df" letter-spacing="1">STEP 2 · ACROSS REPOSITORIES</text>
+  <text x="460" y="248" font-size="18" font-weight="600" fill="#1b1b1b">Design the catalogue</text>
+  <text x="460" y="274" font-size="14" fill="#333">Ranks candidates by duplication</text>
+  <text x="460" y="294" font-size="14" fill="#333">Per setting: enforce, default, derive</text>
+  <text x="460" y="314" font-size="14" fill="#333">or input; migration plan per repository</text>
+  <rect x="460" y="336" width="280" height="36" rx="6" fill="#f3ecff" stroke="#8250df"/>
+  <text x="600" y="359" text-anchor="middle" font-size="13" font-family="Consolas, Menlo, monospace" fill="#1b1b1b">catalogue.md + module skeletons</text>
+
+  <!-- Step 3 -->
+  <rect x="820" y="195" width="320" height="195" rx="10" fill="#ffffff" stroke="#24292f" stroke-width="1.5"/>
+  <text x="840" y="222" font-size="12" font-weight="700" fill="#8250df" letter-spacing="1">STEP 3 · WITH POLICY DATA</text>
+  <text x="840" y="248" font-size="18" font-weight="600" fill="#1b1b1b">Tune with Azure Policy</text>
+  <text x="840" y="274" font-size="14" fill="#333">Maps non-compliance to the modules</text>
+  <text x="840" y="294" font-size="14" fill="#333">Sorts each finding into 7 classes</text>
+  <text x="840" y="314" font-size="14" fill="#333">Flags deny conflicts and drift</text>
+  <rect x="840" y="336" width="280" height="36" rx="6" fill="#f3ecff" stroke="#8250df"/>
+  <text x="980" y="359" text-anchor="middle" font-size="13" font-family="Consolas, Menlo, monospace" fill="#1b1b1b">policy-tuning.md + module changes</text>
+
+  <!-- Hand-offs between steps -->
+  <line x1="382" y1="292" x2="436" y2="292" stroke="#444" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="762" y1="292" x2="816" y2="292" stroke="#444" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Reads inputs (caller to what it reads) -->
+  <line x1="220" y1="195" x2="220" y2="138" stroke="#444" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="228" y="152" font-size="12" fill="#444">reads</text>
+  <line x1="980" y1="195" x2="980" y2="138" stroke="#444" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="988" y="152" font-size="12" fill="#444">reads</text>
+
+  <!-- Looks up MCP servers -->
+  <line x1="220" y1="390" x2="220" y2="456" stroke="#444" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="600" y1="390" x2="600" y2="456" stroke="#444" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="980" y1="390" x2="980" y2="456" stroke="#444" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="228" y="436" font-size="12" fill="#444">looks up</text>
+  <text x="608" y="436" font-size="12" fill="#444">looks up</text>
+  <text x="988" y="436" font-size="12" fill="#444">looks up</text>
+
+  <rect x="60" y="460" width="1080" height="70" rx="10" fill="#e8f1fb" stroke="#0078d4" stroke-width="1.5"/>
+  <text x="600" y="489" text-anchor="middle" font-size="16" font-weight="600" fill="#1b1b1b">Azure MCP Server · Terraform MCP server</text>
+  <text x="600" y="512" text-anchor="middle" font-size="13" fill="#444">AVM modules, versions and docs · policy assignments · plan validation against policy-library-avm</text>
+
+  <text x="600" y="570" text-anchor="middle" font-size="13" fill="#57606a">Read-only: nothing is installed in or changed in the analysed repositories. AVM names and versions are checked live.</text>
+</svg>
