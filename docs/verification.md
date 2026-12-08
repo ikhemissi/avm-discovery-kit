@@ -4,7 +4,7 @@ What was checked, how and when. The README states only what this page shows, or 
 
 | # | Check | How | Result |
 |---|---|---|---|
-| V1 | The step-1 schema is a valid JSON Schema (draft 2020-12) | `uvx check-jsonschema --check-metaschema kit/avm-discovery/schema/candidates.schema.json` (also in CI) | Passed, 2026-12-08 |
+| V1 | The step-1 schema is a valid JSON Schema (draft 2020-12) | `uvx check-jsonschema --check-metaschema avm-discovery/schema/candidates.schema.json` (also in CI) | Passed, 2026-12-08 |
 | V2 | The external links of the README and the docs resolve | `curl -sL -o /dev/null -w '%{http_code}'` on each link | Passed (all 200), 2026-12-08 |
 | V8 | The README's product claims (Azure MCP Terraform and Policy tools, Terraform MCP private registry, `PolicyResources`, prompt-file `agent:` field) match official docs | Read each linked page | Passed, 2026-12-08 |
 | V3 | Step 1 produces a schema-valid JSON file and a one-page summary on a real `azurerm` repository | Step 1 followed by a coding agent from its CLI (not from VS Code) on two public repositories (a 19-root azd project, then a 1-root project with 7 local modules), read from their local clones; then `uvx check-jsonschema --schemafile avm-discovery/schema/candidates.schema.json avm-discovery/out/*.candidates.json`, and a script that checks every `file:line` reference against the clone | Passed, 2026-12-08: 11 + 11 candidates, schema valid, 163 + 99 references all resolve, the clones unchanged. The run added two rules to step 1 (instances per block, module provider ranges) |
