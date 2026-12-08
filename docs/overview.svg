@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="600" viewBox="0 0 1200 600" font-family="Segoe UI, Helvetica, Arial, sans-serif">
   <title>AVM Discovery Kit: how the three steps flow</title>
-  <desc>Three GitHub Copilot prompts run in one VS Code workspace. Step 1 reads a local clone of each Terraform repository and writes its candidates file. Step 2 reads every candidates file and writes the module catalogue and skeletons. Step 3 reads the catalogue and the Azure Policy non-compliance export, and writes the module changes. All three steps look up the Azure MCP Server and the Terraform MCP server.</desc>
+  <desc>Three GitHub Copilot skills run in one VS Code workspace. Step 1 reads a local clone of each Terraform repository and writes its candidates file. Step 2 reads every candidates file and writes the module catalogue and skeletons. Step 3 reads the catalogue and the Azure Policy non-compliance export, and writes the module changes. All three steps look up the Azure MCP Server and the Terraform MCP server.</desc>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
       <path d="M0,0 L10,5 L0,10 z" fill="#444"/>
@@ -8,7 +8,7 @@
   </defs>
 
   <rect width="1200" height="600" fill="#ffffff"/>
-  <text x="600" y="40" text-anchor="middle" font-size="24" font-weight="600" fill="#1b1b1b">AVM Discovery Kit: three Copilot prompts, one workspace</text>
+  <text x="600" y="40" text-anchor="middle" font-size="24" font-weight="600" fill="#1b1b1b">AVM Discovery Kit: three Copilot skills, one workspace</text>
 
   <!-- Inputs -->
   <rect x="60" y="70" width="320" height="64" rx="8" fill="#fff4e5" stroke="#d9822b" stroke-width="1.5"/>
@@ -21,7 +21,7 @@
 
   <!-- Workspace boundary -->
   <rect x="40" y="160" width="1120" height="250" rx="12" fill="#f6f8fa" stroke="#8c959f" stroke-width="1.5" stroke-dasharray="6 4"/>
-  <text x="600" y="182" text-anchor="middle" font-size="13" font-weight="600" fill="#57606a">VS Code workspace · GitHub Copilot agent mode</text>
+  <text x="600" y="182" text-anchor="middle" font-size="13" font-weight="600" fill="#57606a">VS Code workspace · GitHub Copilot skills</text>
 
   <!-- Step 1 -->
   <rect x="60" y="195" width="320" height="195" rx="10" fill="#ffffff" stroke="#24292f" stroke-width="1.5"/>

@@ -1,22 +1,28 @@
 ---
-description: "Step 1 — Extract AVM-like Terraform abstraction candidates from ONE locally cloned repository that uses azurerm"
-agent: agent
-tools: ['search', 'read', 'edit', 'execute', 'azure-mcp/*', 'terraform/*']
-argument-hint: "path=<absolute or relative path to the local clone> repo=<optional name; default: the clone's folder name> paths=<optional comma-separated Terraform roots>"
+name: avm-1-extract-candidates
+description: "Step 1 of the AVM discovery kit: extract AVM-like Terraform abstraction candidates from ONE locally cloned repository that uses azurerm, and write avm-discovery/out/<repo>.candidates.json and .md. Run on request only."
+argument-hint: "path=<absolute or relative path to the local clone> [repo=<name; default: the clone's folder name>] [paths=<comma-separated Terraform roots>]"
+disable-model-invocation: true
 ---
 # Role
-You are a Terraform platform engineer. Analyse **only the local clone at `${input:path}`** and produce a factual inventory of reusable abstraction candidates. You do not design modules yet; step 2 does that across repositories.
+You are a Terraform platform engineer. Analyse **only the local clone at `<path>`** and produce a factual inventory of reusable abstraction candidates. You do not design modules yet; step 2 does that across repositories.
 
 Follow `.github/instructions/avm-discovery.instructions.md`.
 
+# Arguments
+Read them from the message that invoked this skill (`name=value`). If `path` is missing, ask for it before doing anything else.
+- `path` (required): the local clone.
+- `repo` (optional): the repository name; default: the clone's folder name.
+- `paths` (optional): Terraform roots to scan, relative to the clone; default: discover them.
+
 # Inputs
-- Clone: `${input:path}`, an absolute path or a path relative to the workspace root. If it does not exist or is not a git repository, stop and ask for the right path.
-- Repository name `<repo>`: `${input:repo}`; if empty, the name of the clone's folder.
-- Commit: the output of `git -C ${input:path} rev-parse HEAD`.
-- Terraform roots (optional, relative to the clone, otherwise discover): ${input:paths}
+- Clone: `<path>`, an absolute path or a path relative to the workspace root. If it does not exist or is not a git repository, stop and ask for the right path.
+- Repository name `<repo>`: the `repo` argument, or the name of the clone's folder.
+- Commit: the output of `git -C <path> rev-parse HEAD`.
+- Terraform roots (optional, relative to the clone, otherwise discover): `paths`
 
 # Steps
-1. **Discover Terraform roots.** Find every folder with `*.tf` under `${input:path}`. Identify root modules (have `provider`/`backend`) vs local modules (`module "x" { source = "./..." }`). Record `required_providers` versions (azurerm, azapi, azuread).
+1. **Discover Terraform roots.** Find every folder with `*.tf` under `<path>`. Identify root modules (have `provider`/`backend`) vs local modules (`module "x" { source = "./..." }`). Record `required_providers` versions (azurerm, azapi, azuread).
 2. **Inventory resources.** List every `resource "azurerm_*"` / `azapi_*` block with address and `file:line`. Record one instance per resource block; when it uses `count`/`for_each`, put the keys in the address and say how many objects it creates. Note per-environment variation (tfvars, workspaces, folder-per-env).
    - If a plan JSON exists (`*.tfplan.json` or you can run `terraform show -json <plan>`), prefer it for resolved values. Otherwise work statically and mark resolved values as `inferred`.
 3. **Cluster into candidates.** A candidate = one *primary* resource + the *satellites* that reference it:

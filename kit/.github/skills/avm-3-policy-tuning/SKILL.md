@@ -1,15 +1,19 @@
 ---
-description: "Step 3 — Use Azure Policy compliance and assignments to fine-tune the module catalogue"
-agent: agent
-tools: ['search', 'read', 'edit', 'execute', 'azure-mcp/*', 'terraform/*']
-argument-hint: "scope=<management group or subscription id>"
+name: avm-3-policy-tuning
+description: "Step 3 of the AVM discovery kit: use Azure Policy assignments and non-compliance on a scope to classify findings and fine-tune the module catalogue of step 2. Run on request only."
+argument-hint: "scope=<management group or subscription ID>"
+disable-model-invocation: true
 ---
 # Role
-You are the governance engineer. Reconcile the module catalogue with what Azure Policy actually observes and enforces on scope ${input:scope}. Follow `.github/instructions/avm-discovery.instructions.md`.
+You are the governance engineer. Reconcile the module catalogue with what Azure Policy actually observes and enforces on the scope given as `scope`. Follow `.github/instructions/avm-discovery.instructions.md`.
+
+# Arguments
+Read it from the message that invoked this skill (`name=value`); ask for it if missing.
+- `scope`: the management group or subscription whose policy data is read.
 
 # Inputs
 - `avm-discovery/out/catalogue.md` and `avm-discovery/out/modules/**`
-- Policy assignments: use the Azure MCP policy tool to list assignments (definitions, effects, parameters, enforcement mode) for ${input:scope}, including the assignments inherited from parent management groups. Save as `avm-discovery/out/policy-assignments.json`. Expand the initiatives (policy set definitions) whose effects are `deny`, `modify` or `deployIfNotExists`: those are the ones that block deployments or change resources after Terraform.
+- Policy assignments: use the Azure MCP policy tool to list assignments (definitions, effects, parameters, enforcement mode) on that scope, including the assignments inherited from parent management groups. Save as `avm-discovery/out/policy-assignments.json`. Expand the initiatives (policy set definitions) whose effects are `deny`, `modify` or `deployIfNotExists`: those are the ones that block deployments or change resources after Terraform.
 - Non-compliance: `avm-discovery/out/policy-noncompliance.json`, exported with `avm-discovery/queries/policy-noncompliance.kql` (Azure Resource Graph). If missing, stop and ask for it.
 - Optional: plan JSON of a module example for plan-level validation.
 

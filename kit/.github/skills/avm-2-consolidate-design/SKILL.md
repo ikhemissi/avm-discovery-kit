@@ -1,11 +1,16 @@
 ---
-description: "Step 2 — Reason across all repositories' candidates and design the AVM-like module catalogue"
-agent: agent
-tools: ['search', 'read', 'edit', 'azure-mcp/*', 'terraform/*']
-argument-hint: "org=<organisation name> envs=<e.g. dev,rec,prd>"
+name: avm-2-consolidate-design
+description: "Step 2 of the AVM discovery kit: reason across every step-1 candidates file in avm-discovery/out/ and design the catalogue of wrapper modules on Azure Verified Modules, with migration paths and module skeletons. Run on request only."
+argument-hint: "org=<organisation name> envs=<e.g. dev,test,prod>"
+disable-model-invocation: true
 ---
 # Role
-You are the platform architect for ${input:org}. Using **only** the files `avm-discovery/out/*.candidates.json` (one per repository), design a small catalogue of opinionated wrapper modules built on top of AVM. Follow `.github/instructions/avm-discovery.instructions.md`.
+You are the platform architect for the organisation given as `org`. Using **only** the files `avm-discovery/out/*.candidates.json` (one per repository), design a small catalogue of opinionated wrapper modules built on top of AVM. Follow `.github/instructions/avm-discovery.instructions.md`.
+
+# Arguments
+Read them from the message that invoked this skill (`name=value`); ask for any that is missing.
+- `org`: the organisation name, used in the catalogue.
+- `envs`: the environments, comma-separated, used for derived settings.
 
 # Steps
 1. **Load and normalise.** Merge candidates by `primary_resource_type` (and pattern signature). Report repositories that failed schema validation and exclude them.

@@ -1,12 +1,12 @@
 # AGENTS.md — AVM Discovery Kit
 
-This repository is a **public kit**: three GitHub Copilot prompts, their shared rules, a JSON schema, a Resource Graph query and an MCP configuration, for anyone to copy into a discovery workspace that reads local clones of their Terraform repositories. Read [README.md](README.md) first.
+This repository is a **public kit**: three GitHub Copilot skills, their shared rules, a JSON schema, a Resource Graph query and an MCP configuration, for anyone to copy into a discovery workspace that reads local clones of their Terraform repositories. Read [README.md](README.md) first.
 
 ## Layout
 
 - **`kit/` is the product:** everything in it is copied as is to the root of a user's discovery workspace (`cp -r kit/. <workspace>/`), and step 1 is given the path of each local clone of a Terraform repository, wherever it is on the machine. Paths inside it (`avm-discovery/out/`, `.github/instructions/…`) are relative to that root, not to this repository. Keep anything about this repository (CI, docs) out of `kit/`.
-- **The three prompts form a chain:** step 1 writes `avm-discovery/out/<repo>.candidates.json`, valid against `kit/avm-discovery/schema/candidates.schema.json`; step 2 reads only those files; step 3 reads step 2's outputs. A change to the schema or to one step's outputs must be followed through the next steps and the README.
-- **Shared rules** live in `kit/.github/instructions/avm-discovery.instructions.md`; each prompt points to it instead of repeating it.
+- **The three skills form a chain:** step 1 writes `avm-discovery/out/<repo>.candidates.json`, valid against `kit/avm-discovery/schema/candidates.schema.json`; step 2 reads only those files; step 3 reads step 2's outputs. A change to the schema or to one step's outputs must be followed through the next steps and the README.
+- **Shared rules** live in `kit/.github/instructions/avm-discovery.instructions.md`; each skill points to it instead of repeating it.
 
 ## How the kit is kept
 
@@ -27,7 +27,7 @@ This repository is a **public kit**: three GitHub Copilot prompts, their shared 
 
 If `.fast-start/pitfalls.md` exists (local only, git-ignored: never commit, copy or quote it), read it before changing the kit.
 
-- Tool names in a prompt's `tools:` list depend on the VS Code version and on the server names in `kit/.vscode/mcp.json` (`azure-mcp`, `terraform`): rename a server, rename its tools in the three prompts.
+- The skills name the MCP servers of `kit/.mcp.json` (`azure-mcp`, `terraform`) in their text: rename a server, update the three skills.
+- A skill whose `name` differs from its folder name, or contains characters other than lowercase letters, digits and hyphens, silently fails to load (CI checks it).
 - The Azure MCP Terraform conftest tools look for `conftest` on the MCP server's own PATH: installed in a user folder, it is reported missing; run `conftest test` directly.
-- VS Code's Copilot harness does not load `.prompt.md` files nor read `.vscode/mcp.json` (Local harness only, removal planned February 2027): run the prompts in a Local session, or convert them to skills and `.mcp.json`.
 Add a pitfall here every time something bites you, in one line: the symptom, then what to do.

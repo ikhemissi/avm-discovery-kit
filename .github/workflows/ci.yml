@@ -18,6 +18,23 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
       - name: JSON files parse
-        run: find kit -name '*.json' -print0 | xargs -0 -n1 python3 -m json.tool > /dev/null
+        run: find kit -name "*.json" -print0 | xargs -0 -n1 python3 -m json.tool > /dev/null
       - name: The step-1 schema is a valid JSON Schema
         run: uvx check-jsonschema --check-metaschema kit/avm-discovery/schema/candidates.schema.json
+      - name: Skills load (name matches folder, allowed characters, description length)
+        run: |
+          python3 - <<'PY'
+          import pathlib, re, sys
+          failed = False
+          for skill in sorted(pathlib.Path("kit/.github/skills").glob("*/SKILL.md")):
+              front = skill.read_text().split("---")[1]
+              name = re.search(r"^name: (.+)$", front, re.M).group(1).strip()
+              description = re.search(r"^description: (.+)$", front, re.M).group(1).strip().strip('"')
+              problems = []
+              if name != skill.parent.name: problems.append("name differs from folder")
+              if not re.fullmatch(r"[a-z0-9-]{1,64}", name): problems.append("invalid name")
+              if not 0 < len(description) <= 1024: problems.append("description length")
+              print(skill, "OK" if not problems else problems)
+              failed |= bool(problems)
+          sys.exit(failed)
+          PY
