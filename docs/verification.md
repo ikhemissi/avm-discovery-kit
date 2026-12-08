@@ -6,6 +6,7 @@ What was checked, how and when. The README states only what this page shows, or 
 |---|---|---|---|
 | V1 | The step-1 schema is a valid JSON Schema (draft 2020-12) | `uvx check-jsonschema --check-metaschema kit/avm-discovery/schema/candidates.schema.json` (also in CI) | Passed, 2026-12-08 |
 | V2 | The external links of the README and the docs resolve | `curl -sL -o /dev/null -w '%{http_code}'` on each link | Passed (all 200), 2026-12-08 |
+| V8 | The README's product claims (Azure MCP Terraform and Policy tools, Terraform MCP private registry, `azd coding-agent`, `PolicyResources`, prompt-file `agent:` field) match official docs | Read each linked page | Passed, 2026-12-08 |
 | V3 | Step 1 produces a schema-valid JSON file and a one-page summary on a real `azurerm` repository | Run `/avm-1-extract-candidates`, then `uvx check-jsonschema --schemafile avm-discovery/schema/candidates.schema.json avm-discovery/out/*.candidates.json` | Pending |
 | V4 | The `tools:` lists of the prompts match the tool names VS Code shows | Open each prompt in VS Code and compare with *Configure Tools* | Pending |
 | V5 | Step 2 produces a catalogue and module skeletons that pass `terraform validate` | Run `/avm-2-consolidate-design` on at least two step-1 files | Pending |
