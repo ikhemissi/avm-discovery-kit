@@ -1,0 +1,44 @@
+---
+description: "Step 2 — Reason across all repositories' candidates and design the AVM-like module catalogue"
+agent: agent
+tools: ['search', 'read', 'edit', 'azure-mcp/*', 'terraform/*']
+argument-hint: "org=<organisation name> envs=<e.g. dev,rec,prd>"
+---
+# Role
+You are the platform architect for ${input:org}. Using **only** the files `avm-discovery/out/*.candidates.json` (one per repository), design a small catalogue of opinionated wrapper modules built on top of AVM. Follow `.github/instructions/avm-discovery.instructions.md`.
+
+# Steps
+1. **Load and normalise.** Merge candidates by `primary_resource_type` (and pattern signature). Report repositories that failed schema validation and exclude them.
+2. **Prioritise.** For each merged candidate compute: number of repos, total instances, total satellites, attribute variance. Rank by `repos × duplication` and flag quick wins (exact AVM match, low variance).
+3. **Classify each attribute** across repos:
+   | Observation | Decision |
+   |---|---|
+   | Same value everywhere, security-relevant | **Enforce** in wrapper (not an input) |
+   | Same value everywhere, not security-relevant | **Default**, overridable |
+   | Small set of values, differs by environment | **Derived** from `environment` (map in `locals`) |
+   | Varies per workload | **Input** with `validation {}` |
+   | Used by 1 repo only | **Escape hatch** (optional passthrough) or out of scope |
+   | `absent` in most repos | Decide an explicit secure value; flag for review |
+4. **Choose the abstraction type** per candidate:
+   - *Wrap AVM resource module* (exact/partial match) — default choice
+   - *Compose AVM pattern* (`kind: pattern` recurring in ≥2 repos)
+   - *Custom module* (no AVM) — justify, and design it to the AVM interface spec
+   - *Do not modularise* (rare, trivial, or too variable) — say why
+   Check every AVM name, version, and input with the MCP tools; do not rely on memory.
+5. **Design each module** (keep the public interface ≤ ~8 inputs):
+   - purpose, AVM source + pinned version
+   - inputs (name, type, validation, default), enforced settings, derived settings
+   - naming/tagging conventions implemented in `locals`
+   - outputs (`resource_id`, `name`, + what consumers referenced in the repos)
+   - `precondition`/`validation` rules that shift left known governance rules
+6. **Migration path per repo.** For each consuming repository: affected addresses, effort (S/M/L), and state strategy — `moved` blocks when the underlying resource type is unchanged; otherwise `import` + `removed` blocks (or `terraform state` operations) — and state where you could not verify which applies. List blockers (gaps, lifecycle blocks, unusual dependencies).
+
+# Output
+- `avm-discovery/out/catalogue.md`:
+  1. Executive table: module | wraps | repos | instances | effort | priority
+  2. One section per module: interface table, enforced/default/derived settings, example call (≤10 lines), open questions
+  3. Migration matrix: repo × module → effort / state strategy
+  4. Out-of-scope candidates with reason
+- `avm-discovery/out/modules/<module>/` skeleton for the **top 3** modules only: `main.tf`, `variables.tf`, `outputs.tf`, `versions.tf`, `README.md`, `examples/basic/main.tf`. Run `terraform fmt` and `terraform init -backend=false && terraform validate` on the example; report results.
+
+Clearly mark every inference. Do not modify the source repositories.

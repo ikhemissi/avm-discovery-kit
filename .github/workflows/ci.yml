@@ -1,0 +1,23 @@
+# Offline checks of the kit: no Azure access and no secrets. Each job runs locally, from the repository root, with the
+# commands of its steps.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  kit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+      - name: JSON files parse
+        run: find kit -name '*.json' -print0 | xargs -0 -n1 python3 -m json.tool > /dev/null
+      - name: The step-1 schema is a valid JSON Schema
+        run: uvx check-jsonschema --check-metaschema kit/avm-discovery/schema/candidates.schema.json

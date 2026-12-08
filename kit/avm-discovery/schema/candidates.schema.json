@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AVM-like abstraction candidates for one repository",
+  "type": "object",
+  "required": ["repo", "commit", "scanned_paths", "candidates"],
+  "properties": {
+    "repo": { "type": "string" },
+    "commit": { "type": "string" },
+    "scanned_paths": { "type": "array", "items": { "type": "string" } },
+    "provider_versions": { "type": "object", "additionalProperties": { "type": "string" } },
+    "existing_local_modules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "path": { "type": "string" },
+          "resources": { "type": "array", "items": { "type": "string" } },
+          "call_count": { "type": "integer" }
+        }
+      }
+    },
+    "candidates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "kind", "primary_resource_type", "instances", "satellites", "attributes", "avm_match"],
+        "properties": {
+          "id": { "type": "string", "description": "e.g. storage-account-private" },
+          "kind": { "enum": ["resource", "pattern"] },
+          "primary_resource_type": { "type": "string", "description": "e.g. azurerm_storage_account" },
+          "instances": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["address", "evidence"],
+              "properties": {
+                "address": { "type": "string" },
+                "environment": { "type": "string" },
+                "evidence": { "type": "string", "description": "path:line" }
+              }
+            }
+          },
+          "satellites": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["resource_type", "avm_interface"],
+              "properties": {
+                "resource_type": { "type": "string" },
+                "avm_interface": {
+                  "enum": ["private_endpoints", "role_assignments", "diagnostic_settings", "managed_identities", "lock", "customer_managed_key", "tags", "child_resource", "none"]
+                },
+                "evidence": { "type": "string" }
+              }
+            }
+          },
+          "attributes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["name", "value_kind", "confidence"],
+              "properties": {
+                "name": { "type": "string" },
+                "value_kind": { "enum": ["literal", "variable", "local", "reference", "expression", "absent"] },
+                "values": { "type": "array", "items": {} },
+                "confidence": { "enum": ["observed", "inferred", "unknown"] },
+                "evidence": { "type": "string" }
+              }
+            }
+          },
+          "conventions": {
+            "type": "object",
+            "properties": {
+              "naming_pattern": { "type": "string" },
+              "required_tags": { "type": "array", "items": { "type": "string" } },
+              "lifecycle_blocks": { "type": "array", "items": { "type": "string" } }
+            }
+          },
+          "avm_match": {
+            "type": "object",
+            "required": ["status"],
+            "properties": {
+              "status": { "enum": ["exact", "partial", "none"] },
+              "module": { "type": "string" },
+              "latest_version": { "type": "string" },
+              "gaps": { "type": "array", "items": { "type": "string" } },
+              "uses_azapi": { "type": ["boolean", "null"] }
+            }
+          },
+          "duplication_score": { "type": "integer", "description": "instances x satellites" },
+          "migration_notes": { "type": "array", "items": { "type": "string" } },
+          "open_questions": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    }
+  }
+}

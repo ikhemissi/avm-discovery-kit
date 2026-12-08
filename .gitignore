@@ -1,0 +1,9 @@
+.env
+.fast-start/
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.pem
+*.key
+*.pfx

@@ -1,0 +1,21 @@
+// Azure Resource Graph — non-compliant resources with policy context
+// Run: az graph query -q "$(cat policy-noncompliance.kql)" --management-groups <mg> --first 1000 -o json > ../out/policy-noncompliance.json
+PolicyResources
+| where type =~ 'Microsoft.PolicyInsights/PolicyStates'
+| extend complianceState = tostring(properties.complianceState)
+| where complianceState == 'NonCompliant'
+| extend resourceId = tolower(tostring(properties.resourceId)),
+         resourceType = tostring(properties.resourceType),
+         policyAssignmentName = tostring(properties.policyAssignmentName),
+         policyAssignmentScope = tostring(properties.policyAssignmentScope),
+         policyDefinitionId = tostring(properties.policyDefinitionId),
+         policyDefinitionReferenceId = tostring(properties.policyDefinitionReferenceId),
+         policySetDefinitionId = tostring(properties.policySetDefinitionId),
+         effect = tostring(properties.policyDefinitionAction)
+| join kind=leftouter (
+    Resources
+    | project resourceId = tolower(id), resourceName = name, resourceGroup, subscriptionId, tags
+  ) on resourceId
+| project resourceId, resourceName, resourceType, resourceGroup, subscriptionId, tags,
+          policyAssignmentName, policyAssignmentScope, policyDefinitionId,
+          policyDefinitionReferenceId, policySetDefinitionId, effect
