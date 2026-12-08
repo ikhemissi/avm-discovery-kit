@@ -41,4 +41,4 @@ You are the platform architect for ${input:org}. Using **only** the files `avm-d
   4. Out-of-scope candidates with reason
 - `avm-discovery/out/modules/<module>/` skeleton for the **top 3** modules only: `main.tf`, `variables.tf`, `outputs.tf`, `versions.tf`, `README.md`, `examples/basic/main.tf`. Run `terraform fmt` and `terraform init -backend=false && terraform validate` on the example; report results.
 
-Clearly mark every inference. Do not modify the source repositories.
+Clearly mark every inference. Do not modify the clones in `repos/`.

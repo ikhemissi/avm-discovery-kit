@@ -1,10 +1,10 @@
 # AGENTS.md — AVM Discovery Kit
 
-This repository is a **public kit**: three GitHub Copilot prompts, their shared rules, a JSON schema, a Resource Graph query and an MCP configuration, for anyone to copy into their Terraform repositories. Read [README.md](README.md) first.
+This repository is a **public kit**: three GitHub Copilot prompts, their shared rules, a JSON schema, a Resource Graph query and an MCP configuration, for anyone to copy into a discovery workspace that reads local clones of their Terraform repositories. Read [README.md](README.md) first.
 
 ## Layout
 
-- **`kit/` is the product:** everything in it is copied as is to the root of a user's repository (`cp -r kit/. <repo>/`). Paths inside it (`avm-discovery/out/`, `.github/instructions/…`) are relative to that root, not to this repository. Keep anything about this repository (CI, docs) out of `kit/`.
+- **`kit/` is the product:** everything in it is copied as is to the root of a user's discovery workspace (`cp -r kit/. <workspace>/`), and the Terraform repositories are cloned under its `repos/<name>/`. Paths inside it (`avm-discovery/out/`, `repos/`, `.github/instructions/…`) are relative to that root, not to this repository. Keep anything about this repository (CI, docs) out of `kit/`.
 - **The three prompts form a chain:** step 1 writes `avm-discovery/out/<repo>.candidates.json`, valid against `kit/avm-discovery/schema/candidates.schema.json`; step 2 reads only those files; step 3 reads step 2's outputs. A change to the schema or to one step's outputs must be followed through the next steps and the README.
 - **Shared rules** live in `kit/.github/instructions/avm-discovery.instructions.md`; each prompt points to it instead of repeating it.
 

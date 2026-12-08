@@ -18,15 +18,15 @@
 
 ## Why this kit
 
-Teams that write Terraform with `azurerm` repeat the same groups of resources in every repository: a storage account with its private endpoint, its diagnostic settings, its role assignments and its lock. Each copy makes its own choices, often by leaving a setting at the provider default. Moving to Azure Verified Modules (AVM) helps, but somebody still has to find which wrappers the organisation needs, which settings to enforce and which to expose. This cannot be done reliably in one prompt, so the kit splits it into three steps; each step writes a file that the next one reads.
+Teams that write Terraform with `azurerm` repeat the same groups of resources in every repository: a storage account with its private endpoint, its diagnostic settings, its role assignments and its lock. Each copy makes its own choices, often by leaving a setting at the provider default. Moving to Azure Verified Modules (AVM) helps, but somebody still has to find which wrappers the organisation needs, which settings to enforce and which to expose. This cannot be done reliably in one prompt, so the kit splits it into three steps; each step writes a file that the next one reads. Everything runs in one VS Code workspace, on local clones of the repositories.
 
 ## What it does
 
 | Step | Prompt | Runs on | Produces |
 |---|---|---|---|
-| 1 | [`/avm-1-extract-candidates`](kit/.github/prompts/avm-1-extract-candidates.prompt.md) | Each Terraform repository | `avm-discovery/out/<repo>.candidates.json` (valid against [the schema](kit/avm-discovery/schema/candidates.schema.json)) and a one-page `.md` summary |
-| 2 | [`/avm-2-consolidate-design`](kit/.github/prompts/avm-2-consolidate-design.prompt.md) | A hub repository holding every step-1 JSON file | `avm-discovery/out/catalogue.md` and module skeletons for the top 3 modules |
-| 3 | [`/avm-3-policy-tuning`](kit/.github/prompts/avm-3-policy-tuning.prompt.md) | The hub repository and the policy exports | `avm-discovery/out/policy-tuning.md` and the module changes it recommends |
+| 1 | [`/avm-1-extract-candidates`](kit/.github/prompts/avm-1-extract-candidates.prompt.md) | One local clone, `repos/<repo>/` | `avm-discovery/out/<repo>.candidates.json` (valid against [the schema](kit/avm-discovery/schema/candidates.schema.json)) and a one-page `.md` summary |
+| 2 | [`/avm-2-consolidate-design`](kit/.github/prompts/avm-2-consolidate-design.prompt.md) | Every step-1 JSON file | `avm-discovery/out/catalogue.md` and module skeletons for the top 3 modules |
+| 3 | [`/avm-3-policy-tuning`](kit/.github/prompts/avm-3-policy-tuning.prompt.md) | The catalogue and the policy exports | `avm-discovery/out/policy-tuning.md` and the module changes it recommends |
 
 - **Step 1** groups each main resource with the resources attached to it (private endpoints, diagnostic settings, role assignments, locks, identities, customer-managed keys), named after the standard AVM interfaces. It lists hard-coded values and settings left at the provider default, the matching AVM module and what it lacks, and a `file:line` reference for every claim.
 - **Step 2** ranks the candidates across repositories and decides, for each setting, whether the wrapper enforces it, defaults it, derives it from the environment or exposes it as an input with validation. It proposes the module catalogue, a migration plan per repository (`moved` blocks, or `import` and `removed` blocks when AVM manages the resource through `azapi`) and the skeletons of the top 3 modules.
@@ -38,11 +38,9 @@ The [shared rules](kit/.github/instructions/avm-discovery.instructions.md) apply
 
 ```mermaid
 flowchart LR
-    subgraph repo["Each Terraform repository"]
-        s1["Step 1<br/>extract candidates"]
-        tf[("Terraform code,<br/>tfvars, plan JSON")]
-    end
-    subgraph hub["Hub repository"]
+    subgraph ws["Discovery workspace"]
+        tf[("repos/ folder:<br/>local clones")]
+        s1["Step 1<br/>extract candidates<br/>(once per clone)"]
         cand[("candidates.json<br/>of every repository")]
         s2["Step 2<br/>design the catalogue"]
         cat[("catalogue.md,<br/>module skeletons")]
@@ -51,7 +49,7 @@ flowchart LR
     end
     mcp["Azure MCP Server,<br/>Terraform MCP server:<br/>AVM modules, policies,<br/>plan validation"]
     s1 -->|"reads"| tf
-    s1 -->|"writes (copied to the hub)"| cand
+    s1 -->|"writes"| cand
     s2 -->|"reads"| cand
     s2 -->|"writes"| cat
     s3 -->|"reads"| nc
@@ -59,17 +57,18 @@ flowchart LR
     s1 & s2 & s3 -->|"looks up"| mcp
 ```
 
-Each step is a prompt file that GitHub Copilot runs in agent mode in VS Code. The agent reads the repository, calls the MCP servers for live AVM and policy data, and writes its output under `avm-discovery/out/`.
+Each step is a prompt file that GitHub Copilot runs in agent mode in VS Code. The agent reads the local clones, calls the MCP servers for live AVM and policy data, and writes its output under `avm-discovery/out/`.
 
 ## What runs where
 
 | Folder | What it holds |
 |---|---|
-| [`kit/`](kit) | What you copy to the root of each repository, as is |
+| [`kit/`](kit) | What you copy, as is, to the root of your discovery workspace |
 | [`kit/.github/prompts/`](kit/.github/prompts) | The three prompts |
 | [`kit/.github/instructions/`](kit/.github/instructions) | The rules shared by the three prompts |
 | [`kit/.vscode/mcp.json`](kit/.vscode/mcp.json) | The Azure MCP Server and Terraform MCP server definitions |
 | [`kit/avm-discovery/schema/`](kit/avm-discovery/schema) | The JSON schema of the step-1 output |
+| [`kit/repos/`](kit/repos) | Where you clone the Terraform repositories to analyse (git-ignored) |
 | [`kit/avm-discovery/queries/`](kit/avm-discovery/queries) | The Resource Graph query that exports non-compliant resources for step 3 |
 | [`docs/`](docs) | Decisions, verification, and other tools that help |
 
@@ -78,23 +77,27 @@ Each step is a prompt file that GitHub Copilot runs in agent mode in VS Code. Th
 Prerequisites:
 
 - VS Code with GitHub Copilot (agent mode and prompt files).
+- Read access to the Terraform repositories, to clone them with `git`.
 - Node.js (for `npx`, which starts the Azure MCP Server) and a container engine for the Terraform MCP server: Docker, or Podman with `docker` replaced by `podman` in `mcp.json`.
 - Terraform, for `validate` and `fmt` on the module skeletons of step 2.
 - For step 3: the Azure CLI, signed in with read access to the policy state of the scope (for example the *Reader* role).
 
 Steps:
 
-1. **Copy the kit** to the root of each Terraform repository, and of a hub repository for steps 2 and 3:
+1. **Create the discovery workspace** from the kit, and clone the repositories to analyse into `repos/`:
 
    ```bash
-   cp -r kit/. ../my-terraform-repo/
+   mkdir avm-discovery-workspace && cp -r kit/. avm-discovery-workspace/
+   cd avm-discovery-workspace && git init
+   git clone <repository-url> repos/<name>   # once per repository
+   code .
    ```
 
 2. **Start the MCP servers** in VS Code (`MCP: List Servers`): `azure-mcp` and `terraform`.
 3. **Check the `tools:` lists** at the top of each prompt against the tool names your VS Code shows; they vary between VS Code versions.
-4. **Step 1**, in each repository: run `/avm-1-extract-candidates repo=<name>` in Copilot Chat (agent mode). Commit `avm-discovery/out/`.
-5. **Step 2**, in the hub repository: copy every `<repo>.candidates.json` to `avm-discovery/out/`, then run `/avm-2-consolidate-design org=<name> envs=dev,test,prod`.
-6. **Step 3**, in the hub repository: export the non-compliant resources, then run `/avm-3-policy-tuning scope=<management group or subscription id>`:
+4. **Step 1**, once per clone: run `/avm-1-extract-candidates repo=<name>` in Copilot Chat (agent mode), in a new chat each time. It writes `avm-discovery/out/<name>.candidates.json` and `.md`.
+5. **Step 2**: run `/avm-2-consolidate-design org=<name> envs=dev,test,prod`.
+6. **Step 3**: export the non-compliant resources, then run `/avm-3-policy-tuning scope=<management group or subscription id>`:
 
    ```bash
    az graph query -q "$(cat avm-discovery/queries/policy-noncompliance.kql)" \
@@ -102,13 +105,10 @@ Steps:
      > avm-discovery/out/policy-noncompliance.json
    ```
 
-### Many repositories
-
-Run step 1 with the GitHub Copilot cloud agent: open one issue per repository ("Run `/avm-1-extract-candidates` and open a pull request with the output"), then collect the JSON files in the hub repository. The [Azure MCP Server guide for the cloud agent](https://learn.microsoft.com/en-us/azure/developer/azure-mcp-server/how-to/github-copilot-cloud-agent) shows how to give the agent the Azure connection.
-
 ## Design notes
 
-- **One file per step, checked by a schema.** Step 2 reads only the step-1 JSON files, so each repository can be scanned on its own, at its own time, by a person or a cloud agent. ([D2](docs/DECISIONS.md))
+- **One file per step, checked by a schema.** Step 2 reads only the step-1 JSON files, so each repository is scanned in its own chat, with its own context, and every step's input can be reviewed. ([D2](docs/DECISIONS.md))
+- **Local clones, one workspace.** Step 1 reads `repos/<name>/` directly: nothing is installed in or committed to the analysed repositories, and no remote agent needs access to them. ([D7](docs/DECISIONS.md))
 - **AVM names and versions come from live lookups.** Module names, inputs and versions change; the prompts must check them with the MCP tools instead of relying on the model's memory. ([D3](docs/DECISIONS.md))
 - **Read-only.** The prompts never apply, import or move state; migration is proposed, not run. ([D4](docs/DECISIONS.md))
 - **State migration is decided per module.** `moved` blocks only work when the resource type stays the same; some AVM modules manage resources through `azapi`, which needs `import` and `removed` blocks instead. ([D5](docs/DECISIONS.md))
@@ -142,7 +142,7 @@ Observed on 2026-12-08:
 
 ## Clean up
 
-The kit creates no Azure resources. To remove it from a repository, delete `.github/prompts/avm-*.prompt.md`, `.github/instructions/avm-discovery.instructions.md`, the two servers in `.vscode/mcp.json` and `avm-discovery/`.
+The kit creates no Azure resources. Nothing is installed in the analysed repositories: delete the discovery workspace when you no longer need it.
 
 ## Cost
 

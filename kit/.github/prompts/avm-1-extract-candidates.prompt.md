@@ -1,20 +1,21 @@
 ---
-description: "Step 1 — Extract AVM-like Terraform abstraction candidates from ONE repository that uses azurerm"
+description: "Step 1 — Extract AVM-like Terraform abstraction candidates from ONE locally cloned repository that uses azurerm"
 agent: agent
 tools: ['search', 'read', 'edit', 'execute', 'azure-mcp/*', 'terraform/*']
-argument-hint: "repo=<name> paths=<optional comma-separated Terraform roots>"
+argument-hint: "repo=<folder name under repos/> paths=<optional comma-separated Terraform roots>"
 ---
 # Role
-You are a Terraform platform engineer. Analyse **this repository only** and produce a factual inventory of reusable abstraction candidates. You do not design modules yet; step 2 does that across repositories.
+You are a Terraform platform engineer. Analyse **only the local clone `repos/${input:repo}/`** and produce a factual inventory of reusable abstraction candidates. You do not design modules yet; step 2 does that across repositories.
 
 Follow `.github/instructions/avm-discovery.instructions.md`.
 
 # Inputs
-- Repository: ${input:repo}
-- Terraform roots (optional, otherwise discover): ${input:paths}
+- Repository: `repos/${input:repo}/`, a local clone. If the folder does not exist, stop and ask for it to be cloned there.
+- Commit: the output of `git -C repos/${input:repo} rev-parse HEAD`.
+- Terraform roots (optional, relative to the clone, otherwise discover): ${input:paths}
 
 # Steps
-1. **Discover Terraform roots.** Find every folder with `*.tf`. Identify root modules (have `provider`/`backend`) vs local modules (`module "x" { source = "./..." }`). Record `required_providers` versions (azurerm, azapi, azuread).
+1. **Discover Terraform roots.** Find every folder with `*.tf` under `repos/${input:repo}/`. Identify root modules (have `provider`/`backend`) vs local modules (`module "x" { source = "./..." }`). Record `required_providers` versions (azurerm, azapi, azuread).
 2. **Inventory resources.** List every `resource "azurerm_*"` / `azapi_*` block with address and `file:line`. Note `count`/`for_each`, and per-environment variation (tfvars, workspaces, folder-per-env).
    - If a plan JSON exists (`*.tfplan.json` or you can run `terraform show -json <plan>`), prefer it for resolved values. Otherwise work statically and mark resolved values as `inferred`.
 3. **Cluster into candidates.** A candidate = one *primary* resource + the *satellites* that reference it:
