@@ -28,6 +28,7 @@ Read them from the message that invoked this skill (`name=value`); ask for any t
    - *Wrap AVM resource module* (exact/partial match) — default choice
    - *Compose AVM pattern* (`kind: pattern` recurring in ≥2 repos)
    - *Custom module* (no AVM) — justify, and design it to the AVM interface spec
+   - *Provider resources to the AVM interface*: when the matching AVM module's provider range excludes a repository's pinned version (for example azurerm 5.x against `< 5.0`), propose writing the wrapper with that provider's resources and the same inputs and outputs, so that moving to the AVM module later is `moved` blocks. Ask the owner which to choose; validate the example on every provider version the repositories pin.
    - *Do not modularise* (rare, trivial, or too variable) — say why
    Check every AVM name, version, and input with the MCP tools; do not rely on memory.
 5. **Design each module** (keep the public interface ≤ ~8 inputs):
