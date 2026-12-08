@@ -7,7 +7,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg?style=flat-square)](LICENSE)
 [![IaC: Terraform](https://img.shields.io/badge/IaC-Terraform-623CE4?style=flat-square&logo=terraform)](kit/avm-discovery)
 [![Modules: AVM](https://img.shields.io/badge/modules-Azure%20Verified%20Modules-0078D4?style=flat-square)](https://azure.github.io/Azure-Verified-Modules/)
-[![MCP](https://img.shields.io/badge/MCP-Azure%20%2B%20Terraform-555?style=flat-square)](kit/.vscode/mcp.json)
+[![MCP](https://img.shields.io/badge/MCP-Azure%20%2B%20Terraform-555?style=flat-square)](kit/.mcp.json)
 [![GitHub Copilot](https://img.shields.io/badge/GitHub%20Copilot-skills-000?style=flat-square&logo=githubcopilot)](kit/.github/skills)
 
 [**Why**](#why-this-kit) · [**How it works**](#how-it-works) · [**Quick start**](#quick-start) · [**Cost**](#cost) · [**Documentation**](#documentation)
