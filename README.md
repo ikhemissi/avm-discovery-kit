@@ -14,7 +14,7 @@
 
 </div>
 
-> **Status:** not yet run on a real repository. The prompts are written and their outputs are defined by a JSON schema; what has been checked, and what has not, is in [the verification table](docs/verification.md).
+> **Status:** step 1 has run on one real repository (11 candidates, schema-valid output); steps 2 and 3 have not run yet. what has been checked, and what has not, is in [the verification table](docs/verification.md).
 
 ![Three GitHub Copilot prompts in one VS Code workspace. Step 1 reads a local clone of each Terraform repository and writes its candidates file; step 2 designs the module catalogue from every candidates file; step 3 tunes the modules with the Azure Policy non-compliance export. All three look up the Azure MCP Server and the Terraform MCP server.](docs/overview.svg)
 

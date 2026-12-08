@@ -17,7 +17,7 @@ Follow `.github/instructions/avm-discovery.instructions.md`.
 
 # Steps
 1. **Discover Terraform roots.** Find every folder with `*.tf` under `${input:path}`. Identify root modules (have `provider`/`backend`) vs local modules (`module "x" { source = "./..." }`). Record `required_providers` versions (azurerm, azapi, azuread).
-2. **Inventory resources.** List every `resource "azurerm_*"` / `azapi_*` block with address and `file:line`. Note `count`/`for_each`, and per-environment variation (tfvars, workspaces, folder-per-env).
+2. **Inventory resources.** List every `resource "azurerm_*"` / `azapi_*` block with address and `file:line`. Record one instance per resource block; when it uses `count`/`for_each`, put the keys in the address and say how many objects it creates. Note per-environment variation (tfvars, workspaces, folder-per-env).
    - If a plan JSON exists (`*.tfplan.json` or you can run `terraform show -json <plan>`), prefer it for resolved values. Otherwise work statically and mark resolved values as `inferred`.
 3. **Cluster into candidates.** A candidate = one *primary* resource + the *satellites* that reference it:
    - private endpoint + DNS zone group → `private_endpoints`
@@ -33,6 +33,7 @@ Follow `.github/instructions/avm-discovery.instructions.md`.
 6. **Match to AVM.** Use the Azure MCP Terraform tools (list Azure Verified Modules, get versions, get docs) or the Terraform MCP server to find the matching `Azure/avm-res-*` or `avm-ptn-*` module. Record:
    - `status`: exact / partial / none, latest version, and **gaps** (attributes or satellites the repo uses that the module does not expose).
    - whether the module manages the resource through **azapi** (affects state migration).
+   - the provider versions the module requires, compared with the repository's pinned versions; a range that excludes them (for example a major version) is a gap and a migration blocker.
 7. **Score.** `duplication_score = instances × satellites`. Note migration observations (e.g. resource type change azurerm→azapi means `moved` blocks may not work; import/`removed` blocks likely needed — verify in step 2).
 
 # Output
