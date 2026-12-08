@@ -34,7 +34,7 @@ Follow `.github/instructions/avm-discovery.instructions.md`.
    - `status`: exact / partial / none, latest version, and **gaps** (attributes or satellites the repo uses that the module does not expose).
    - whether the module manages the resource through **azapi** (affects state migration).
    - the provider versions the module requires, compared with the repository's pinned versions; a range that excludes them (for example a major version) is a gap and a migration blocker.
-7. **Score.** `duplication_score = instances × satellites`. Note migration observations (e.g. resource type change azurerm→azapi means `moved` blocks may not work; import/`removed` blocks likely needed — verify in step 2).
+7. **Score.** `duplication_score = instances × satellites`. Note migration observations: the resource type before and after (azurerm → azapi can use `moved` blocks; azapi → azurerm cannot), and provider range mismatches.
 
 # Output
 1. `avm-discovery/out/<repo>.candidates.json` — valid against `avm-discovery/schema/candidates.schema.json`.

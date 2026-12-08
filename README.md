@@ -14,7 +14,7 @@
 
 </div>
 
-> **Status:** step 1 has run on one real repository (11 candidates, schema-valid output); steps 2 and 3 have not run yet. What has been checked, and what has not, is in [the verification table](docs/verification.md).
+> **Status:** steps 1 and 2 have run on two real repositories (22 candidates; a catalogue and 3 module skeletons that pass `terraform validate`); step 3 has not run yet. What has been checked, and what has not, is in [the verification table](docs/verification.md).
 
 ![Three GitHub Copilot prompts in one VS Code workspace. Step 1 reads a local clone of each Terraform repository and writes its candidates file; step 2 designs the module catalogue from every candidates file; step 3 tunes the modules with the Azure Policy non-compliance export. All three look up the Azure MCP Server and the Terraform MCP server.](docs/overview.svg)
 
@@ -31,7 +31,7 @@ Teams that write Terraform with `azurerm` repeat the same groups of resources in
 | 3 | [`/avm-3-policy-tuning`](kit/.github/prompts/avm-3-policy-tuning.prompt.md) | The catalogue and the policy exports | `avm-discovery/out/policy-tuning.md` and the module changes it recommends |
 
 - **Step 1** groups each main resource with the resources attached to it (private endpoints, diagnostic settings, role assignments, locks, identities, customer-managed keys), named after the standard AVM interfaces. It lists hard-coded values and settings left at the provider default, the matching AVM module and what it lacks, and a `file:line` reference for every claim.
-- **Step 2** ranks the candidates across repositories and decides, for each setting, whether the wrapper enforces it, defaults it, derives it from the environment or exposes it as an input with validation. It proposes the module catalogue, a migration plan per repository (`moved` blocks, or `import` and `removed` blocks when AVM manages the resource through `azapi`) and the skeletons of the top 3 modules.
+- **Step 2** ranks the candidates across repositories and decides, for each setting, whether the wrapper enforces it, defaults it, derives it from the environment or exposes it as an input with validation. It proposes the module catalogue, a migration plan per repository (`moved` blocks, including from azurerm to the `azapi` resources some AVM modules use, or `import` and `removed` blocks) and the skeletons of the top 3 modules.
 - **Step 3** matches Azure Policy non-compliance and assignments to the modules and sorts each finding into one of seven classes: change a default, add a validation rule, restrict an input, make an attached resource mandatory, leave it to a platform remediation policy, propose an exemption, or not addressable in Terraform. It also flags `deny` conflicts and the drift that `modify` and `deployIfNotExists` policies cause.
 
 The [shared rules](kit/.github/instructions/avm-discovery.instructions.md) apply to all three prompts: evidence first, read-only, and AVM module names, inputs and versions checked live through MCP rather than from memory.
@@ -110,7 +110,8 @@ Steps:
 - **Local clones, one workspace.** Step 1 reads each clone where it is, by its path: nothing is installed in or committed to the analysed repositories, and no remote agent needs access to them. ([D8](docs/DECISIONS.md))
 - **AVM names and versions come from live lookups.** Module names, inputs and versions change; the prompts must check them with the MCP tools instead of relying on the model's memory. ([D3](docs/DECISIONS.md))
 - **Read-only.** The prompts never apply, import or move state; migration is proposed, not run. ([D4](docs/DECISIONS.md))
-- **State migration is decided per module.** `moved` blocks only work when the resource type stays the same; some AVM modules manage resources through `azapi`, which needs `import` and `removed` blocks instead. ([D5](docs/DECISIONS.md))
+- **State migration is decided per module.** `moved` blocks work when the resource type stays the same, and from azurerm to `azapi`, which some AVM modules use; other changes need `import` and `removed` blocks. ([D9](docs/DECISIONS.md))
+- **Security settings are explicit in every wrapper.** AVM module defaults can differ from what the repositories deploy; a wrapper that relies on them would change resources on migration. ([D10](docs/DECISIONS.md))
 
 ## Tech stack
 
