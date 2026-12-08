@@ -139,6 +139,7 @@ Observed on 2026-12-08:
 
 - Tool names in the prompts' `tools:` lists (`azure-mcp/*`, `terraform/*`, `search`, `read`, `edit`, `execute`) depend on the VS Code version and on the server names in `mcp.json`.
 - `mcp.json` starts the latest versions of both MCP servers; pin them when you need repeatable runs.
+- VS Code runs prompt files (`.prompt.md`) and reads `.vscode/mcp.json` in its Local harness, which the [VS Code documentation](https://code.visualstudio.com/docs/agents/run/agent-harnesses) lists for removal by February 2027. Its Copilot harness loads skills and reads MCP servers from a workspace-root `.mcp.json`; select **Local** as the session target to run the prompts as they are.
 
 ## Clean up
 

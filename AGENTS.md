@@ -29,4 +29,5 @@ If `.fast-start/pitfalls.md` exists (local only, git-ignored: never commit, copy
 
 - Tool names in a prompt's `tools:` list depend on the VS Code version and on the server names in `kit/.vscode/mcp.json` (`azure-mcp`, `terraform`): rename a server, rename its tools in the three prompts.
 - The Azure MCP Terraform conftest tools look for `conftest` on the MCP server's own PATH: installed in a user folder, it is reported missing; run `conftest test` directly.
+- VS Code's Copilot harness does not load `.prompt.md` files nor read `.vscode/mcp.json` (Local harness only, removal planned February 2027): run the prompts in a Local session, or convert them to skills and `.mcp.json`.
 Add a pitfall here every time something bites you, in one line: the symptom, then what to do.
