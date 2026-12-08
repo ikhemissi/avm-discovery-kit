@@ -10,7 +10,7 @@
 [![MCP](https://img.shields.io/badge/MCP-Azure%20%2B%20Terraform-555?style=flat-square)](.mcp.json)
 [![GitHub Copilot](https://img.shields.io/badge/GitHub%20Copilot-skills-000?style=flat-square&logo=githubcopilot)](.github/skills)
 
-[**Why**](#why-this-kit) · [**How it works**](#how-it-works) · [**Quick start**](#quick-start) · [**Cost**](#cost) · [**Documentation**](#documentation)
+[**Why**](#why-this-kit) · [**How it works**](#how-it-works) · [**Sample run**](#what-a-run-produces) · [**Quick start**](#quick-start) · [**Cost**](#cost) · [**Documentation**](#documentation)
 
 </div>
 
@@ -60,6 +60,52 @@ flowchart LR
 ```
 
 Each step is an [agent skill](https://code.visualstudio.com/docs/agent-customization/agent-skills) that you invoke by name in GitHub Copilot Chat in VS Code. The agent reads the local clones, calls the MCP servers for live AVM and policy data, and writes its output under `avm-discovery/out/`.
+
+## What a run produces
+
+From a run on 2026-12-08 on two public repositories: [newsloom](https://github.com/ikhemissi/newsloom) (19 Terraform roots, azurerm 5.x) and [github-runners-on-container-apps](https://github.com/ikhemissi/github-runners-on-container-apps) (1 root, 7 local modules, azurerm 4.x). Excerpts only; outputs stay in the git-ignored `avm-discovery/out/`.
+
+**Step 1**: one candidates file per repository (11 candidates each). From newsloom:
+
+| Candidate | Instances | Attached resources | AVM match |
+|---|---|---|---|
+| workload-identity (pattern) | 7 blocks, 10 identities | AcrPull, Monitoring Metrics Publisher, custom inference role, GitHub federated credential | partial: `avm-res-managedidentity-userassignedidentity` 0.6.0 |
+| container-app-job | 7 blocks, up to 13 jobs | user-assigned identity, role assignment on the job | partial: `avm-res-app-job` 0.3.0 (requires azurerm < 5.0) |
+| storage-account-oauth-only | 3 | containers, Blob Data roles, lock, lifecycle policy | partial: `avm-res-storage-storageaccount` 0.11.0 (azapi) |
+
+Every claim points to a line of the analysed repository (from github-runners-on-container-apps):
+
+```json
+{
+  "id": "container-app-job",
+  "instances": [{ "address": "azurerm_container_app_job.runner[\"main\"]", "evidence": "infra/runner-job.tf:110" }],
+  "attributes": [
+    { "name": "replica_retry_limit", "value_kind": "literal", "values": [0], "confidence": "observed", "evidence": "infra/runner-job.tf:120" }
+  ],
+  "avm_match": { "status": "exact", "module": "Azure/avm-res-app-job/azurerm", "latest_version": "0.3.0" }
+}
+```
+
+**Step 2**: a catalogue ranked across both repositories, with module skeletons that pass `terraform validate`:
+
+| Priority | Module | Built on | Instances | Effort |
+|---|---|---|---|---|
+| 1 | `workload-identity` | azurerm resources, to the AVM module's interface | 12 blocks | M |
+| 2 | `storage-account` | `avm-res-storage-storageaccount` 0.11.0 | 4 | S |
+| 3 | `container-app-job` | `azurerm_container_app_job`, to the AVM module's interface | 8 blocks | M |
+
+Each setting gets a decision from the evidence: for example, the job's retry limit defaults to `0` because 7 of the 8 blocks set it.
+
+**Step 3**: policy findings sorted into classes, on one test subscription:
+
+| Policy | Non-compliant (all / the two repositories) | Class | Module change |
+|---|---|---|---|
+| Storage accounts should restrict network access | 20 / 4 | A + B | Public access off by default; a check warns when it is on without network rules |
+| Audit usage of custom RBAC roles | 17 / 13 roles | F | Scoped exemption: the roles are the least-privilege design |
+
+The changed storage module, planned and checked with [policy-library-avm](https://github.com/Azure/policy-library-avm): `avmsec` 50 of 51 rules pass (the customer-managed key rule is out of its scope), Azure Proactive Resiliency Library 79 of 79.
+
+**What the run changed in the kit:** `moved` blocks from azurerm to azapi ([D9](docs/DECISIONS.md)), security settings set explicitly instead of AVM defaults ([D10](docs/DECISIONS.md)), and wrappers built on provider resources when an AVM module's provider range excludes a repository ([D14](docs/DECISIONS.md)).
 
 ## What runs where
 
