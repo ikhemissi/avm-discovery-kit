@@ -24,7 +24,7 @@ Teams that write Terraform with `azurerm` repeat the same groups of resources in
 
 | Step | Prompt | Runs on | Produces |
 |---|---|---|---|
-| 1 | [`/avm-1-extract-candidates`](kit/.github/prompts/avm-1-extract-candidates.prompt.md) | One local clone, `repos/<repo>/` | `avm-discovery/out/<repo>.candidates.json` (valid against [the schema](kit/avm-discovery/schema/candidates.schema.json)) and a one-page `.md` summary |
+| 1 | [`/avm-1-extract-candidates`](kit/.github/prompts/avm-1-extract-candidates.prompt.md) | One local clone, by its path | `avm-discovery/out/<repo>.candidates.json` (valid against [the schema](kit/avm-discovery/schema/candidates.schema.json)) and a one-page `.md` summary |
 | 2 | [`/avm-2-consolidate-design`](kit/.github/prompts/avm-2-consolidate-design.prompt.md) | Every step-1 JSON file | `avm-discovery/out/catalogue.md` and module skeletons for the top 3 modules |
 | 3 | [`/avm-3-policy-tuning`](kit/.github/prompts/avm-3-policy-tuning.prompt.md) | The catalogue and the policy exports | `avm-discovery/out/policy-tuning.md` and the module changes it recommends |
 
@@ -39,7 +39,6 @@ The [shared rules](kit/.github/instructions/avm-discovery.instructions.md) apply
 ```mermaid
 flowchart LR
     subgraph ws["Discovery workspace"]
-        tf[("repos/ folder:<br/>local clones")]
         s1["Step 1<br/>extract candidates<br/>(once per clone)"]
         cand[("candidates.json<br/>of every repository")]
         s2["Step 2<br/>design the catalogue"]
@@ -47,6 +46,7 @@ flowchart LR
         s3["Step 3<br/>tune with policy"]
         nc[("policy-noncompliance.json<br/>from Resource Graph")]
     end
+    tf[("Local clones of the<br/>Terraform repositories<br/>(any path)")]
     mcp["Azure MCP Server,<br/>Terraform MCP server:<br/>AVM modules, policies,<br/>plan validation"]
     s1 -->|"reads"| tf
     s1 -->|"writes"| cand
@@ -68,7 +68,6 @@ Each step is a prompt file that GitHub Copilot runs in agent mode in VS Code. Th
 | [`kit/.github/instructions/`](kit/.github/instructions) | The rules shared by the three prompts |
 | [`kit/.vscode/mcp.json`](kit/.vscode/mcp.json) | The Azure MCP Server and Terraform MCP server definitions |
 | [`kit/avm-discovery/schema/`](kit/avm-discovery/schema) | The JSON schema of the step-1 output |
-| [`kit/repos/`](kit/repos) | Where you clone the Terraform repositories to analyse (git-ignored) |
 | [`kit/avm-discovery/queries/`](kit/avm-discovery/queries) | The Resource Graph query that exports non-compliant resources for step 3 |
 | [`docs/`](docs) | Decisions, verification, and other tools that help |
 
@@ -77,25 +76,23 @@ Each step is a prompt file that GitHub Copilot runs in agent mode in VS Code. Th
 Prerequisites:
 
 - VS Code with GitHub Copilot (agent mode and prompt files).
-- Read access to the Terraform repositories, to clone them with `git`.
+- Local clones of the Terraform repositories to analyse, anywhere on the machine.
 - Node.js (for `npx`, which starts the Azure MCP Server) and a container engine for the Terraform MCP server: Docker, or Podman with `docker` replaced by `podman` in `mcp.json`.
 - Terraform, for `validate` and `fmt` on the module skeletons of step 2.
 - For step 3: the Azure CLI, signed in with read access to the policy state of the scope (for example the *Reader* role).
 
 Steps:
 
-1. **Create the discovery workspace** from the kit, and clone the repositories to analyse into `repos/`:
+1. **Create the discovery workspace** from the kit; the outputs of the three steps go there:
 
    ```bash
    mkdir avm-discovery-workspace && cp -r kit/. avm-discovery-workspace/
-   cd avm-discovery-workspace && git init
-   git clone <repository-url> repos/<name>   # once per repository
-   code .
+   cd avm-discovery-workspace && git init && code .
    ```
 
 2. **Start the MCP servers** in VS Code (`MCP: List Servers`): `azure-mcp` and `terraform`.
 3. **Check the `tools:` lists** at the top of each prompt against the tool names your VS Code shows; they vary between VS Code versions.
-4. **Step 1**, once per clone: run `/avm-1-extract-candidates repo=<name>` in Copilot Chat (agent mode), in a new chat each time. It writes `avm-discovery/out/<name>.candidates.json` and `.md`.
+4. **Step 1**, once per clone: run `/avm-1-extract-candidates path=<path to the clone>` in Copilot Chat (agent mode), in a new chat each time. The path is absolute or relative to the workspace (for example `path=../terraform/app-a`); add `repo=<name>` when the folder name is not the repository name. It writes `avm-discovery/out/<repo>.candidates.json` and `.md`. If the agent cannot read a clone, add it as a workspace folder (*File > Add Folder to Workspace*).
 5. **Step 2**: run `/avm-2-consolidate-design org=<name> envs=dev,test,prod`.
 6. **Step 3**: export the non-compliant resources, then run `/avm-3-policy-tuning scope=<management group or subscription id>`:
 
@@ -108,7 +105,7 @@ Steps:
 ## Design notes
 
 - **One file per step, checked by a schema.** Step 2 reads only the step-1 JSON files, so each repository is scanned in its own chat, with its own context, and every step's input can be reviewed. ([D2](docs/DECISIONS.md))
-- **Local clones, one workspace.** Step 1 reads `repos/<name>/` directly: nothing is installed in or committed to the analysed repositories, and no remote agent needs access to them. ([D7](docs/DECISIONS.md))
+- **Local clones, one workspace.** Step 1 reads each clone where it is, by its path: nothing is installed in or committed to the analysed repositories, and no remote agent needs access to them. ([D8](docs/DECISIONS.md))
 - **AVM names and versions come from live lookups.** Module names, inputs and versions change; the prompts must check them with the MCP tools instead of relying on the model's memory. ([D3](docs/DECISIONS.md))
 - **Read-only.** The prompts never apply, import or move state; migration is proposed, not run. ([D4](docs/DECISIONS.md))
 - **State migration is decided per module.** `moved` blocks only work when the resource type stays the same; some AVM modules manage resources through `azapi`, which needs `import` and `removed` blocks instead. ([D5](docs/DECISIONS.md))

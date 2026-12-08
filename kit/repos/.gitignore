@@ -1,3 +1,0 @@
-# Clone the Terraform repositories to analyse here (repos/<name>/); they are never committed with the discovery outputs.
-*
-!.gitignore

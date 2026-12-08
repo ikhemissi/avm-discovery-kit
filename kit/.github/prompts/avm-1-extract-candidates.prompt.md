@@ -2,20 +2,21 @@
 description: "Step 1 — Extract AVM-like Terraform abstraction candidates from ONE locally cloned repository that uses azurerm"
 agent: agent
 tools: ['search', 'read', 'edit', 'execute', 'azure-mcp/*', 'terraform/*']
-argument-hint: "repo=<folder name under repos/> paths=<optional comma-separated Terraform roots>"
+argument-hint: "path=<absolute or relative path to the local clone> repo=<optional name; default: the clone's folder name> paths=<optional comma-separated Terraform roots>"
 ---
 # Role
-You are a Terraform platform engineer. Analyse **only the local clone `repos/${input:repo}/`** and produce a factual inventory of reusable abstraction candidates. You do not design modules yet; step 2 does that across repositories.
+You are a Terraform platform engineer. Analyse **only the local clone at `${input:path}`** and produce a factual inventory of reusable abstraction candidates. You do not design modules yet; step 2 does that across repositories.
 
 Follow `.github/instructions/avm-discovery.instructions.md`.
 
 # Inputs
-- Repository: `repos/${input:repo}/`, a local clone. If the folder does not exist, stop and ask for it to be cloned there.
-- Commit: the output of `git -C repos/${input:repo} rev-parse HEAD`.
+- Clone: `${input:path}`, an absolute path or a path relative to the workspace root. If it does not exist or is not a git repository, stop and ask for the right path.
+- Repository name `<repo>`: `${input:repo}`; if empty, the name of the clone's folder.
+- Commit: the output of `git -C ${input:path} rev-parse HEAD`.
 - Terraform roots (optional, relative to the clone, otherwise discover): ${input:paths}
 
 # Steps
-1. **Discover Terraform roots.** Find every folder with `*.tf` under `repos/${input:repo}/`. Identify root modules (have `provider`/`backend`) vs local modules (`module "x" { source = "./..." }`). Record `required_providers` versions (azurerm, azapi, azuread).
+1. **Discover Terraform roots.** Find every folder with `*.tf` under `${input:path}`. Identify root modules (have `provider`/`backend`) vs local modules (`module "x" { source = "./..." }`). Record `required_providers` versions (azurerm, azapi, azuread).
 2. **Inventory resources.** List every `resource "azurerm_*"` / `azapi_*` block with address and `file:line`. Note `count`/`for_each`, and per-environment variation (tfvars, workspaces, folder-per-env).
    - If a plan JSON exists (`*.tfplan.json` or you can run `terraform show -json <plan>`), prefer it for resolved values. Otherwise work statically and mark resolved values as `inferred`.
 3. **Cluster into candidates.** A candidate = one *primary* resource + the *satellites* that reference it:
@@ -35,8 +36,8 @@ Follow `.github/instructions/avm-discovery.instructions.md`.
 7. **Score.** `duplication_score = instances × satellites`. Note migration observations (e.g. resource type change azurerm→azapi means `moved` blocks may not work; import/`removed` blocks likely needed — verify in step 2).
 
 # Output
-1. `avm-discovery/out/${input:repo}.candidates.json` — valid against `avm-discovery/schema/candidates.schema.json`.
-2. `avm-discovery/out/${input:repo}.candidates.md` — max 1 page:
+1. `avm-discovery/out/<repo>.candidates.json` — valid against `avm-discovery/schema/candidates.schema.json`.
+2. `avm-discovery/out/<repo>.candidates.md` — max 1 page:
    - table: candidate | kind | instances | satellites | AVM match | top gaps
    - "Hard-coded decisions" table (attribute → value → evidence)
    - "Absent / provider-default decisions" list
