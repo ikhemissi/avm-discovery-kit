@@ -79,7 +79,7 @@ Prerequisites:
 
 - VS Code with GitHub Copilot, in a session that uses the Copilot harness (the default).
 - Local clones of the Terraform repositories to analyse, anywhere on the machine.
-- Node.js (for `npx`, which starts the Azure MCP Server) and a container engine for the Terraform MCP server: Docker, or Podman with `docker` replaced by `podman` in `.mcp.json`.
+- Node.js (for `npx`, which starts the Azure MCP Server) and a container engine for the Terraform MCP server: Docker, or Podman with `docker` replaced by `podman` in `.mcp.json` (the image name is fully qualified, as Podman needs).
 - Terraform, for `validate` and `fmt` on the module skeletons of step 2.
 - For step 3: the Azure CLI, signed in with read access to the policy state of the scope (for example the *Reader* role).
 

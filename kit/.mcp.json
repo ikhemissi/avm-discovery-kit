@@ -20,7 +20,7 @@
         "run",
         "-i",
         "--rm",
-        "hashicorp/terraform-mcp-server"
+        "docker.io/hashicorp/terraform-mcp-server"
       ],
       "tools": [
         "*"
